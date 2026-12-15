@@ -1,28 +1,14 @@
-import os
-from collections import deque
-
-name = next(os.scandir("/input")).name
-tokens = iter(open("/input/" + name).read().split())
-answers = []
-for _ in range(int(next(tokens))):
-    rows, cols = int(next(tokens)), int(next(tokens))
-    width = cols + 2
-    border = "#" * width
-    grid = [border] + ["#" + next(tokens) + "#" for _ in range(rows)] + [border]
-    grid = "".join(grid)
-    start = grid.index("S")
-    end = grid.index("E")
-    distance = [-1] * len(grid)
-    distance[start] = 0
-    queue = deque([start])
-    while queue:
-        pos = queue.popleft()
-        for step in (1, -1, width, -width):
-            neighbor = pos + step
-            if grid[neighbor] != "#" and distance[neighbor] < 0:
-                distance[neighbor] = distance[pos] + 1
-                queue.append(neighbor)
-    answers.append(str(distance[end]))
-
-with open("/output/" + name[:-2] + "out", "w") as file:
-    file.write("\n".join(answers) + "\n")
+import re, glob
+file, = glob.glob('/input/*')
+out = open('/out' + file[3:-2] + 'out', 'w')
+for rows in re.split('\d.*\n', open(file).read())[2:]:
+    input = rows.find('\n') + 1
+    rows += '\n' * len(rows)
+    queue = [rows.find('E')]
+    dist = [0] * len(rows)
+    for node in queue:
+      for nxt in node + 1, node + input, node - input, node - 1:
+        if not dist[nxt] and rows[nxt] > '#':
+          dist[nxt] = dist[node] + 1
+          queue.append(nxt)
+    print(dist[rows.find('S')] or -1, file=out)
