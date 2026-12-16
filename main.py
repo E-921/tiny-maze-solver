@@ -1,9 +1,13 @@
-import re, glob
-file, = glob.glob('/input/*')
-out = open('/out' + file[3:-2] + 'out', 'w')
-for rows in re.split(r'\d.*\n', open(file).read())[2:]:
-    input = rows.find('\n') + 1; rows += '\n' * len(rows); queue = [rows.find('E')]; dist = [0] * len(rows)
-    for node in queue:
-      for nxt in node+1, node+input, node-input, node-1:
-        if not dist[nxt] and rows[nxt] > '#': dist[nxt] = dist[node] + 1; queue.append(nxt)
-    print(dist[rows.find('S')] or -1, file=out)
+import os
+import re
+out = open('/output/' + os.listdir('/input')[0][:-2] + 'out', 'w')
+for t in re.split('\d+ \d+', open('/input/' + os.listdir('/input')[0]).read())[1:]:
+  t += '\n' * t.find('\n', 1)
+  dist = {t.find('E'): 0}
+  queue = list(dist)
+  for i in queue:
+    for node in i - t.find('\n', 1), i + t.find('\n', 1), i - 1, i + 1:
+      if node not in dist and t[node] > '#':
+        dist[node] = dist[i] + 1
+        queue.append(node)
+  print(dist.get(t.find('S'), -1), file=out)
